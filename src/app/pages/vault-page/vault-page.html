@@ -1,0 +1,86 @@
+<div class="page-shell">
+  <header class="hero">
+    <div>
+      <span class="brand-badge">Free Dictionary API · Inglês</span>
+      <h1>Vocabulário EN</h1>
+      <p>
+        Consulte definições, transcrição fonética, pronúncia em áudio e sinônimos navegáveis — e
+        revise seu caderno com flashcards interativos.
+      </p>
+    </div>
+
+    <div class="mode-switch" role="tablist" aria-label="Modo de uso">
+      <button
+        type="button"
+        role="tab"
+        class="mode-btn"
+        [class.active]="mode() === 'dictionary'"
+        [attr.aria-selected]="mode() === 'dictionary'"
+        (click)="setMode('dictionary')"
+      >
+        Dicionário
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="mode-btn"
+        [class.active]="mode() === 'flashcards'"
+        [attr.aria-selected]="mode() === 'flashcards'"
+        (click)="setMode('flashcards')"
+      >
+        Flashcards ({{ totalSaved() }})
+      </button>
+    </div>
+  </header>
+
+  @if (mode() === 'dictionary') {
+    <app-word-search
+      [loading]="loading()"
+      [recentSearches]="recentSearches()"
+      (searchSubmitted)="lookup($event)"
+    />
+  }
+
+  <main class="content-grid">
+    <div class="main-column">
+      @if (mode() === 'dictionary') {
+        <app-word-entry
+          [entry]="activeEntry()"
+          [loading]="loading()"
+          [error]="error()"
+          [notFoundWord]="notFoundWord()"
+          [saved]="isActiveSaved()"
+          (toggleSave)="onToggleSave($event)"
+          (selectWord)="lookup($event)"
+          (retry)="retryLookup()"
+        />
+      } @else {
+        <app-flashcard-review
+          [words]="savedWords()"
+          (markStatus)="onMarkStatus($event)"
+          (backToDictionary)="setMode('dictionary')"
+        />
+      }
+    </div>
+
+    <div class="side-column">
+      <app-notebook-panel
+        [savedWords]="savedWords()"
+        [masteredCount]="masteredCount()"
+        [reviewCount]="reviewCount()"
+        (selectWord)="lookup($event)"
+        (removeWord)="onRemoveWord($event)"
+        (startFlashcards)="setMode('flashcards')"
+        (clearNotebook)="onClearNotebook()"
+      />
+    </div>
+  </main>
+
+  <footer class="footer">
+    Dados fornecidos em tempo real pela
+    <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">
+      Free Dictionary API
+    </a>
+    — sem necessidade de chave de API.
+  </footer>
+</div>

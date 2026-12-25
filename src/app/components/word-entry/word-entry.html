@@ -1,0 +1,138 @@
+<article class="entry-card card" aria-live="polite" aria-label="Definição da palavra">
+  @if (loading()) {
+    <div class="skeleton" role="status" aria-label="Carregando definição">
+      <div class="sk-line title"></div>
+      <div class="sk-line short"></div>
+      <div class="sk-line"></div>
+      <div class="sk-line"></div>
+      <div class="sk-line medium"></div>
+    </div>
+  } @else if (notFoundWord()) {
+    <div class="state-box not-found" role="status">
+      <p>
+        Nenhuma definição encontrada para <strong>"{{ notFoundWord() }}"</strong>. Verifique a
+        grafia em inglês ou experimente uma das sugestões acima.
+      </p>
+      <button type="button" class="btn btn-secondary" (click)="selectWord.emit('resilience')">
+        Explorar "resilience"
+      </button>
+    </div>
+  } @else if (error()) {
+    <div class="state-box error" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-primary" (click)="retry.emit()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (entry(); as item) {
+    <header class="entry-header">
+      <div>
+        <h2 class="word-title">{{ item.word }}</h2>
+        <div class="phonetic-row">
+          @if (item.phonetic) {
+            <span class="phonetic">{{ item.phonetic }}</span>
+          }
+          @if (item.audioUrl) {
+            <button
+              type="button"
+              class="btn btn-secondary audio-btn"
+              [disabled]="playingAudio()"
+              (click)="playAudio(item.audioUrl)"
+              aria-label="Ouvir pronúncia em inglês"
+            >
+              @if (playingAudio()) {
+                🔊 Reproduzindo...
+              } @else {
+                🔊 Ouvir pronúncia
+              }
+            </button>
+          } @else {
+            <span class="no-audio">Áudio indisponível para este termo</span>
+          }
+        </div>
+        @if (audioError()) {
+          <p class="audio-error">{{ audioError() }}</p>
+        }
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="saved()"
+          [class.btn-secondary]="!saved()"
+          [attr.aria-pressed]="saved()"
+          (click)="toggleSave.emit(item)"
+        >
+          @if (saved()) {
+            ★ Salva no caderno
+          } @else {
+            ☆ Salvar no caderno
+          }
+        </button>
+
+        @if (item.sourceUrl) {
+          <a
+            class="btn btn-ghost"
+            [href]="item.sourceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Fonte ↗
+          </a>
+        }
+      </div>
+    </header>
+
+    <div class="meanings">
+      @for (meaning of item.meanings; track meaning.partOfSpeech) {
+        <section class="meaning-block">
+          <div class="pos-header">
+            <span class="pos-badge">{{ meaning.partOfSpeechPt }}</span>
+            <span class="pos-en">{{ meaning.partOfSpeech }}</span>
+          </div>
+
+          <ol class="def-list">
+            @for (def of meaning.definitions; track def.definition) {
+              <li class="def-item">
+                <p class="def-text">{{ def.definition }}</p>
+                @if (def.example) {
+                  <blockquote class="def-example">“{{ def.example }}”</blockquote>
+                }
+              </li>
+            }
+          </ol>
+
+          @if (meaning.synonyms.length > 0) {
+            <div class="rel-row">
+              <span class="rel-label">Sinônimos:</span>
+              @for (syn of meaning.synonyms; track syn) {
+                <button type="button" class="chip" (click)="selectWord.emit(syn)">
+                  {{ syn }}
+                </button>
+              }
+            </div>
+          }
+
+          @if (meaning.antonyms.length > 0) {
+            <div class="rel-row">
+              <span class="rel-label">Antônimos:</span>
+              @for (ant of meaning.antonyms; track ant) {
+                <button type="button" class="chip" (click)="selectWord.emit(ant)">
+                  {{ ant }}
+                </button>
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+  } @else {
+    <div class="state-box">
+      <p>Pesquise qualquer palavra em inglês para ver fonética, áudio, definições e sinônimos.</p>
+      <button type="button" class="btn btn-primary" (click)="selectWord.emit('resilience')">
+        Começar com "resilience"
+      </button>
+    </div>
+  }
+</article>

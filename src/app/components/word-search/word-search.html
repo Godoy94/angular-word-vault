@@ -1,0 +1,53 @@
+<section class="search-card card" aria-label="Busca de palavras em inglês">
+  <form class="search-form" (submit)="onSubmit($event)" role="search">
+    <div class="input-wrap">
+      <label class="sr-only" for="word-search-input">Digite uma palavra em inglês</label>
+      <input
+        id="word-search-input"
+        type="search"
+        class="search-input"
+        [formControl]="queryControl"
+        placeholder="Digite uma palavra em inglês (ex.: resilience, serendipity, async)..."
+        autocomplete="off"
+      />
+      @if (queryControl.value) {
+        <button
+          type="button"
+          class="clear-btn"
+          (click)="clearInput()"
+          aria-label="Limpar campo de busca"
+        >
+          ×
+        </button>
+      }
+    </div>
+
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="loading() || !queryControl.value.trim()"
+    >
+      @if (loading()) {
+        Buscando...
+      } @else {
+        Consultar palavra
+      }
+    </button>
+  </form>
+
+  <div class="chips-section" aria-label="Palavras sugeridas">
+    <span class="chips-label">Sugestões rápidas:</span>
+    @for (word of starterWords; track word) {
+      <button type="button" class="chip" (click)="pickWord(word)">{{ word }}</button>
+    }
+  </div>
+
+  @if (recentSearches().length > 0) {
+    <div class="chips-section recent" aria-label="Buscas recentes">
+      <span class="chips-label">Recentes:</span>
+      @for (word of recentSearches(); track word) {
+        <button type="button" class="chip recent-chip" (click)="pickWord(word)">{{ word }}</button>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,100 @@
+<section class="fc-shell card" aria-label="Modo de revisão por flashcards">
+  <header class="fc-header">
+    <div>
+      <span class="fc-kicker">Treino ativo</span>
+      <h2>Revisão em Flashcards</h2>
+    </div>
+    <div class="fc-top-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [attr.aria-pressed]="onlyReview()"
+        (click)="toggleOnlyReview()"
+      >
+        {{ onlyReview() ? 'Mostrando: Só revisar' : 'Mostrando: Todas salvas' }}
+      </button>
+      <button type="button" class="btn btn-ghost" (click)="backToDictionary.emit()">
+        ← Voltar ao dicionário
+      </button>
+    </div>
+  </header>
+
+  @if (currentCard(); as card) {
+    <div class="progress-wrap" aria-label="Progresso da revisão">
+      <div class="progress-bar">
+        <div class="progress-fill" [style.width.%]="progressPercent()"></div>
+      </div>
+      <span class="progress-label">
+        Carta {{ (currentIndex() % deck().length) + 1 }} de {{ deck().length }}
+      </span>
+    </div>
+
+    <div class="flashcard" [class.flipped]="flipped()">
+      <div class="fc-meta">
+        <span class="pos-tag">{{ card.partOfSpeechPt }}</span>
+        <span class="status-tag" [class.mastered]="card.status === 'mastered'">
+          {{ card.status === 'mastered' ? 'Dominada' : 'Precisa revisar' }}
+        </span>
+      </div>
+
+      <h3 class="fc-word">{{ card.word }}</h3>
+      @if (card.phonetic) {
+        <p class="fc-phonetic">{{ card.phonetic }}</p>
+      }
+
+      @if (card.audioUrl) {
+        <button
+          type="button"
+          class="btn btn-secondary small"
+          (click)="playCardAudio(card.audioUrl)"
+        >
+          🔊 Ouvir pronúncia
+        </button>
+      }
+
+      @if (flipped()) {
+        <div class="fc-answer">
+          <p class="fc-def">{{ card.primaryDefinition }}</p>
+          @if (card.example) {
+            <blockquote class="fc-example">“{{ card.example }}”</blockquote>
+          }
+        </div>
+      } @else {
+        <p class="fc-hint">Tente lembrar o significado antes de virar a carta.</p>
+      }
+
+      <button type="button" class="btn btn-primary flip-btn" (click)="toggleFlip()">
+        {{ flipped() ? 'Ocultar definição' : 'Virar carta e ver definição' }}
+      </button>
+    </div>
+
+    <div class="fc-controls">
+      <button type="button" class="btn btn-secondary" (click)="prevCard()">← Anterior</button>
+
+      <div class="rate-group">
+        <button type="button" class="btn btn-warning" (click)="rateCard('review')">
+          Precisa revisar
+        </button>
+        <button type="button" class="btn btn-success" (click)="rateCard('mastered')">
+          ✓ Marcar como dominada
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-secondary" (click)="nextCard()">Próxima →</button>
+    </div>
+  } @else {
+    <div class="state-box">
+      @if (onlyReview() && words().length > 0) {
+        <p>Parabéns! Todas as palavras do seu caderno estão marcadas como dominadas.</p>
+        <button type="button" class="btn btn-primary" (click)="toggleOnlyReview()">
+          Revisar todas as palavras
+        </button>
+      } @else {
+        <p>Salve pelo menos uma palavra no caderno para iniciar a revisão por flashcards.</p>
+        <button type="button" class="btn btn-primary" (click)="backToDictionary.emit()">
+          Ir para o dicionário
+        </button>
+      }
+    </div>
+  }
+</section>

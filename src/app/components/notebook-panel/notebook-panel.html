@@ -1,0 +1,97 @@
+<aside class="notebook card" aria-label="Caderno de vocabulário">
+  <header class="nb-header">
+    <div>
+      <h2>Caderno de Palavras</h2>
+      <p class="nb-sub">
+        {{ savedWords().length }} salvas · {{ masteredCount() }} dominadas · {{ reviewCount() }} para
+        revisar
+      </p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-primary full-btn"
+      [disabled]="savedWords().length === 0"
+      (click)="startFlashcards.emit()"
+    >
+      Treinar flashcards ({{ savedWords().length }})
+    </button>
+  </header>
+
+  @if (savedWords().length === 0) {
+    <div class="empty-nb">
+      <p>Seu caderno ainda está vazio.</p>
+      <span>Salve palavras ao consultá-las para montar seu baralho de revisão.</span>
+    </div>
+  } @else {
+    <div class="nb-filters" role="group" aria-label="Filtrar caderno por domínio">
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="filter() === 'all'"
+        (click)="filter.set('all')"
+      >
+        Todas ({{ savedWords().length }})
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="filter() === 'review'"
+        (click)="filter.set('review')"
+      >
+        Revisar ({{ reviewCount() }})
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="filter() === 'mastered'"
+        (click)="filter.set('mastered')"
+      >
+        Dominadas ({{ masteredCount() }})
+      </button>
+    </div>
+
+    <label class="sr-only" for="nb-search">Filtrar palavras salvas</label>
+    <input
+      id="nb-search"
+      type="search"
+      class="nb-search"
+      [value]="search()"
+      (input)="onSearchInput($event)"
+      placeholder="Filtrar no caderno..."
+    />
+
+    @if (filteredWords().length === 0) {
+      <p class="empty-filter">Nenhuma palavra corresponde a este filtro.</p>
+    } @else {
+      <ul class="nb-list">
+        @for (item of filteredWords(); track item.word) {
+          <li class="nb-row">
+            <button type="button" class="nb-main" (click)="selectWord.emit(item.word)">
+              <div class="nb-top">
+                <span class="nb-word">{{ item.word }}</span>
+                <span class="status-pill" [class.mastered]="item.status === 'mastered'">
+                  {{ item.status === 'mastered' ? 'Dominada' : 'Revisar' }}
+                </span>
+              </div>
+              <span class="nb-def">{{ item.primaryDefinition }}</span>
+            </button>
+            <button
+              type="button"
+              class="remove-btn"
+              [attr.aria-label]="'Remover ' + item.word + ' do caderno'"
+              (click)="removeWord.emit(item.word)"
+            >
+              ×
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="nb-footer">
+      <button type="button" class="btn btn-ghost small" (click)="clearNotebook.emit()">
+        Limpar caderno
+      </button>
+    </div>
+  }
+</aside>
